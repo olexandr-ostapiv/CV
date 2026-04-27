@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume - Oleksandr Ostapiv</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="resume-container">
+        <div class="side-bar"></div>
+
+        <div class="main-content">
+            <h1>Oleksandr Ostapiv</h1>
+            <button id="theme-toggle" style="margin-bottom: 20px;">Toggle Theme</button>
+
+            <div class="contact-info">
+                Lviv, Ukraine | +380 99 84 08 39 |
+                <a href="mailto:oleksandr.ostapiv.kb.2024@lpnu.ua">oleksandr.ostapiv.kb.2024@lpnu.ua</a> |
+                Age: 18 years old
+            </div>
+
+            <h3>Education</h3>
+            <div class="section-content">
+                <p>
+                    <strong>March 2026 (2ndnd-year student)</strong><br>
+                    Undergraduate, major in <strong>Cybersecurity</strong>
+                </p>
+            </div>
+
+            <h3>Work Experience</h3>
+            <div class="section-content">
+                <p><strong>Relevant experience:</strong> None</p>
+                <p><strong>Other experience:</strong> Waiter, loader, assistant installer, postal packer, video editor</p>
+            </div>
+
+            <h3>Languages</h3>
+            <div class="section-content">
+                <ul>
+                    <li>Ukrainian � Native</li>
+                    <li>English � Upper-Intermediate</li>
+                    <li>Serbo-Croatian � Upper-Intermediate</li>
+                </ul>
+            </div>
+
+            <h3>Projects</h3>
+            <div class="section-content">
+                <ul>
+                    <li>Website about the history of Dolyna city</li>
+                    <li>Database project with a web interface "University Postgraduate Studies"</li>
+                </ul>
+            </div>
+
+            <h3>Skills</h3>
+            <div class="skills-grid">
+                <div class="skill-item">HTML, CSS</div>
+                <div class="skill-item">Responsibility</div>
+                <div class="skill-item">Python, C#</div>
+                <div class="skill-item">Communication</div>
+                <div class="skill-item">MySQL</div>
+                <div class="skill-item">Honesty</div>
+                <div class="skill-item">Goal-oriented</div>
+            </div>
+
+            <section id="reviews-section">
+                <h3>Employer Reviews</h3>
+                <div id="comments-container">
+                    <p>Loading reviews...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-hidden">
+        <div class="modal-content">
+            <span id="close-modal">&times;</span>
+            <h3>Contact Me</h3>
+            <form id="contactForm">
+                <input type="text" id="name" name="name" placeholder="Your Name" required>
+                <input type="email" id="email" name="email" placeholder="Your Email" required>
+                <input type="text" id="subject" name="subject" placeholder="Subject" required>
+                <textarea id="message" name="message" placeholder="Your Message" required></textarea>
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <hr>
+        <p><strong>System Information:</strong> <span id="system-info">Loading...</span></p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // System Info
+            const info = navigator.userAgent;
+            localStorage.setItem('user_os_info', info);
+            const displayElement = document.getElementById('system-info');
+            displayElement.innerText = localStorage.getItem('user_os_info');
+
+            // Fetch Reviews
+            fetch('https://jsonplaceholder.typicode.com/posts/19/comments')
+                .then(response => {
+                    if (!response.ok) throw new Error('Loading error');
+                    return response.json();
+                })
+                .then(comments => {
+                    const container = document.getElementById('comments-container');
+                    container.innerHTML = '';
+                    comments.forEach(comment => {
+                        const commentElement = document.createElement('div');
+                        commentElement.style.marginBottom = "15px";
+                        commentElement.innerHTML = `
+                                <p><strong>${comment.name}</strong> (${comment.email})</p>
+                                <p><em>"${comment.body}"</em></p>
+                                <hr style="border: 0.5px solid #eee;">
+                            `;
+                        container.appendChild(commentElement);
+                    });
+                })
+                .catch(error => {
+                    document.getElementById('comments-container').innerText = 'Failed to load reviews.';
+                    console.error(error);
+                });
+
+            // Modal logic
+            setTimeout(() => {
+                document.getElementById('modal-overlay').classList.remove('modal-hidden');
+            }, 60000);
+
+            document.getElementById('close-modal').onclick = function () {
+                document.getElementById('modal-overlay').classList.add('modal-hidden');
+            };
+
+            // Theme logic
+            function updateTheme() {
+                const hour = new Date().getHours();
+                const isNight = hour < 7 || hour >= 21;
+
+                if (isNight) {
+                    document.body.classList.add('dark-mode');
+                }
+
+                document.getElementById('theme-toggle').onclick = function () {
+                    document.body.classList.toggle('dark-mode');
+                };
+            }
+            updateTheme();
+
+            // Contact Form Logic
+            const contactForm = document.getElementById('contactForm');
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    subject: document.getElementById('subject').value,
+                    message: document.getElementById('message').value
+                };
+
+                try {
+                    const response = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        alert('Message sent successfully!');
+                        contactForm.reset();
+                        document.getElementById('modal-overlay').classList.add('modal-hidden');
+                    } else {
+                        alert('Error: ' + (result.error || 'Failed to send'));
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    alert('An error occurred while connecting to the server.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
